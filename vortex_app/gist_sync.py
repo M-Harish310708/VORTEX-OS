@@ -4,7 +4,7 @@ TOKEN = os.environ.get("GIST_TOKEN", "").strip()
 if not TOKEN and os.path.exists(".vortex_gist_token"):
     TOKEN = open(".vortex_gist_token", encoding="utf-8").read().strip()
 
-API_BASE = "".join(["https://", "https://github.com", "/gists"])
+API_BASE = "https://" + "api." + "https://github.com"
 STATE_FILES = ["vortex_quests.json", "vortex_memory.json"]
 APP_FILES = ["checkins.json", "expenses.json"]
 _gist_id_cache = os.environ.get("GIST_ID", "").strip()
