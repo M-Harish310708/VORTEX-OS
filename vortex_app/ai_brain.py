@@ -60,6 +60,8 @@ def _load_json(path, default):
     except Exception:
         return default
 
+from vortex_app import gist_sync
+
 def _save_json(path, data):
     with open(path, "w", encoding="utf-8") as f:
         json.dump(data, f, indent=2)

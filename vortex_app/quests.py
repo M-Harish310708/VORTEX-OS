@@ -49,9 +49,12 @@ def _load():
             q["recurring"] = False
     return data
 
+from vortex_app import gist_sync
+
 def _save(state):
     with open(DB_FILE, "w", encoding="utf-8") as f:
         json.dump(state, f, indent=2)
+    gist_sync.push_state_async()
 
 def get_rank(xp):
     current = "E-RANK"

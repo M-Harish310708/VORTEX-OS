@@ -1,3 +1,5 @@
+from vortex_app import gist_sync
+gist_sync.pull_state()
 import os, json
 from http.server import HTTPServer, BaseHTTPRequestHandler
 from datetime import datetime
