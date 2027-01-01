@@ -5,7 +5,7 @@ if not TOKEN and os.path.exists(".vortex_gist_token"):
     TOKEN = open(".vortex_gist_token", encoding="utf-8").read().strip()
 
 API_BASE = "https://api.github.com/gists"
-STATE_FILES = ["vortex_quests.json", "vortex_memory.json"]
+STATE_FILES = ["vortex_quests.json", "vortex_memory.json", "vortex_study.json"]
 APP_FILES = ["checkins.json", "expenses.json"]
 _gist_id_cache = os.environ.get("GIST_ID", "").strip()
 _lock = threading.Lock()

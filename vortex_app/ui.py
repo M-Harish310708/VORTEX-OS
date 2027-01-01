@@ -134,6 +134,42 @@ HTML_PAGE = """<!DOCTYPE html>
     function App() {
       const [themeIdx, setThemeIdx] = useState(() => Number(localStorage.getItem("vortex_theme_idx") || 0));
       const [tab, setTab] = useState("quests");
+      const [studyData, setStudyData] = useState({ today_minutes: 0, week_minutes: 0, month_minutes: 0, weekly: [], monthly: [], subjects: [], recent: [] });
+      const [studyMins, setStudyMins] = useState("60");
+      const [studySubj, setStudySubj] = useState("BACSE104 (C/C++)");
+      const [studyNote, setStudyNote] = useState("");
+      const [studyGraphMode, setStudyGraphMode] = useState("weekly");
+      const loadStudy = async () => {
+        try {
+          const r = await fetch("/api/study");
+          if (r.ok) setStudyData(await r.json());
+        } catch {}
+      };
+      useEffect(() => {
+        loadStudy();
+        const siv = setInterval(loadStudy, 15000);
+        return () => clearInterval(siv);
+      }, []);
+      const addStudySession = async (e) => {
+        e.preventDefault();
+        const m = Math.max(1, Number(studyMins) || 0);
+        const r = await fetch("/api/study/add", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ minutes: m, subject: studySubj, note: studyNote })
+        });
+        if (r.ok) setStudyData(await r.json());
+        setStudyNote("");
+      };
+      const delStudySession = async (id) => {
+        const r = await fetch("/api/study/delete", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ id })
+        });
+        if (r.ok) setStudyData(await r.json());
+      };
+
       const [wfData, setWfData] = useState({ timetable: {}, checkins: [], today_day: "MON" });
       const [wfDay, setWfDay] = useState("TODAY");
       const [wfOrigin, setWfOrigin] = useState("BUS_BAY");
@@ -444,7 +480,7 @@ HTML_PAGE = """<!DOCTYPE html>
               >
                 THEME: {THEMES[themeIdx].label}
               </button>
-              {["quests", "memory", "ai", "wayfinder", "system"].map((t) => (
+              {["quests", "study", "memory", "ai", "wayfinder", "system"].map((t) => (
                 <button
                   key={t}
                   onClick={() => setTab(t)}
@@ -846,6 +882,106 @@ HTML_PAGE = """<!DOCTYPE html>
               </form>
             </TiltCard>
           )}
+
+          {tab === "study" && (() => {
+            const fmtHM = (m) => `${Math.floor((m||0)/60)}h ${(m||0)%60}m`;
+            const chartList = studyGraphMode === "weekly" ? (studyData.weekly || []) : (studyData.monthly || []);
+            const maxHrs = Math.max(2, ...chartList.map(x => x.hours || 0));
+            return (
+              <div className="space-y-4">
+                <div className="grid grid-cols-3 gap-3">
+                  <div className="p-3 rounded-xl border border-cyan-500/30 bg-slate-900/70">
+                    <div className="text-[10px] tracking-widest opacity-70 uppercase">Today Logged</div>
+                    <div className="text-xl font-bold text-cyan-300 mt-0.5">{fmtHM(studyData.today_minutes)}</div>
+                  </div>
+                  <div className="p-3 rounded-xl border border-emerald-500/30 bg-slate-900/70">
+                    <div className="text-[10px] tracking-widest opacity-70 uppercase">7-Day Total</div>
+                    <div className="text-xl font-bold text-emerald-300 mt-0.5">{fmtHM(studyData.week_minutes)}</div>
+                  </div>
+                  <div className="p-3 rounded-xl border border-purple-500/30 bg-slate-900/70">
+                    <div className="text-[10px] tracking-widest opacity-70 uppercase">30-Day Total</div>
+                    <div className="text-xl font-bold text-purple-300 mt-0.5">{fmtHM(studyData.month_minutes)}</div>
+                  </div>
+                </div>
+
+                <form onSubmit={addStudySession} className="p-3.5 rounded-xl border border-cyan-500/30 bg-slate-900/70 flex flex-wrap gap-2 items-center">
+                  <select value={studySubj} onChange={e => setStudySubj(e.target.value)} className="px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-cyan-100">
+                    <option value="BACSE104 (C/C++)">BACSE104 (C/C++)</option>
+                    <option value="BACSE103 (Comp Struct)">BACSE103 (Comp Struct)</option>
+                    <option value="BACHY105 (Chemistry)">BACHY105 (Chemistry)</option>
+                    <option value="BAMAT207 (Prob & Stats)">BAMAT207 (Prob & Stats)</option>
+                    <option value="BAGER101 (German)">BAGER101 (German)</option>
+                    <option value="BAHUM101 (India Studies)">BAHUM101 (India Studies)</option>
+                    <option value="BAHUM112 (Psychology)">BAHUM112 (Psychology)</option>
+                    <option value="VORTEX / Coding">VORTEX / Coding</option>
+                  </select>
+                  <input type="number" min="5" max="720" value={studyMins} onChange={e => setStudyMins(e.target.value)} placeholder="Mins" className="w-24 px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-cyan-100" />
+                  <input type="text" value={studyNote} onChange={e => setStudyNote(e.target.value)} placeholder="Topic / Chapter (optional)" className="flex-1 min-w-[140px] px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-cyan-100" />
+                  <button type="submit" className="px-4 py-2 rounded-lg bg-cyan-500/20 border border-cyan-400/50 text-cyan-200 text-xs font-bold hover:bg-cyan-500/30">+ LOG SESSION</button>
+                </form>
+
+                <div className="p-4 rounded-xl border border-cyan-500/30 bg-slate-900/70">
+                  <div className="flex items-center justify-between mb-3">
+                    <div className="text-xs font-bold tracking-wider text-cyan-300 uppercase">
+                      Study Telemetry Graph ({studyGraphMode === "weekly" ? "Last 7 Days" : "Last 30 Days"})
+                    </div>
+                    <div className="flex gap-1.5">
+                      <button type="button" onClick={() => setStudyGraphMode("weekly")} className={`px-2.5 py-1 rounded text-[11px] font-bold border ${studyGraphMode === "weekly" ? "border-cyan-400 bg-cyan-500/20 text-cyan-200" : "border-slate-700 text-slate-400"}`}>WEEKLY</button>
+                      <button type="button" onClick={() => setStudyGraphMode("monthly")} className={`px-2.5 py-1 rounded text-[11px] font-bold border ${studyGraphMode === "monthly" ? "border-cyan-400 bg-cyan-500/20 text-cyan-200" : "border-slate-700 text-slate-400"}`}>MONTHLY</button>
+                    </div>
+                  </div>
+                  <div className="h-36 flex items-end gap-1.5 pt-4 border-b border-slate-800">
+                    {chartList.map((d, idx) => {
+                      const pct = Math.min(100, Math.round(((d.hours || 0) / maxHrs) * 100));
+                      return (
+                        <div key={idx} className="flex-1 flex flex-col items-center h-full justify-end" title={`${d.date}: ${d.hours}h (${d.minutes}m)`}>
+                          {studyGraphMode === "weekly" && d.hours > 0 && <span className="text-[10px] text-cyan-200 mb-1">{d.hours}h</span>}
+                          <div style={{ height: `${Math.max(4, pct)}%` }} className={`w-full rounded-t transition-all ${d.minutes > 0 ? "bg-gradient-to-t from-cyan-600 to-emerald-400" : "bg-slate-800/70"}`}></div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                  <div className="flex justify-between text-[10px] text-slate-400 mt-1.5">
+                    {studyGraphMode === "weekly"
+                      ? chartList.map((d, i) => <span key={i} className="flex-1 text-center">{d.label}</span>)
+                      : <><span>{chartList[0] ? chartList[0].label : "30d ago"}</span><span>15d ago</span><span>Today</span></>
+                    }
+                  </div>
+                </div>
+
+                {(studyData.subjects || []).length > 0 && (
+                  <div className="p-3.5 rounded-xl border border-slate-800 bg-slate-900/50">
+                    <div className="text-xs font-bold tracking-wider text-slate-300 uppercase mb-2">Subject Breakdown (All-Time)</div>
+                    <div className="flex flex-wrap gap-2">
+                      {studyData.subjects.map((s, i) => (
+                        <span key={i} className="px-2.5 py-1 rounded-lg bg-slate-950 border border-cyan-500/30 text-xs text-cyan-200">
+                          {s.subject}: <strong>{s.hours}h</strong>
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                <div className="p-3.5 rounded-xl border border-slate-800 bg-slate-900/50 space-y-2">
+                  <div className="text-xs font-bold tracking-wider text-slate-300 uppercase">Recent Study Sessions</div>
+                  {(studyData.recent || []).length === 0 && (
+                    <div className="text-xs text-slate-400">No study sessions logged yet. Add one above or send "!study 1.5h BACSE104" on WhatsApp!</div>
+                  )}
+                  {(studyData.recent || []).map((e) => (
+                    <div key={e.id} className="flex items-center justify-between text-xs p-2 rounded-lg bg-slate-950/80 border border-slate-800">
+                      <div>
+                        <span className="font-bold text-cyan-300">{e.subject}</span>
+                        <span className="ml-2 text-emerald-300 font-semibold">{fmtHM(e.minutes)}</span>
+                        {e.note && <span className="ml-2 text-slate-400">— {e.note}</span>}
+                        <span className="ml-2 text-[10px] text-slate-500">({e.date} {e.time})</span>
+                      </div>
+                      <button type="button" onClick={() => delStudySession(e.id)} className="px-2 py-0.5 rounded text-[10px] border border-rose-500/40 text-rose-300 hover:bg-rose-500/20">DEL</button>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            );
+          })()}
 
           {tab === "wayfinder" && (() => {
             const activeDayKey = wfDay === "TODAY" ? (wfData.today_day || "MON") : wfDay;
