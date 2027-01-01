@@ -3,10 +3,8 @@ gist_sync.pull_state()
 import os, json
 from http.server import HTTPServer, BaseHTTPRequestHandler
 from datetime import datetime
-from vortex_app import ai_brain, quests
+from vortex_app import ai_brain, quests, study_tracker
 from vortex_app.ui import HTML_PAGE
-
-PIN = os.environ.get("VORTEX_PIN", "3107")
 
 class CloudHUDHandler(BaseHTTPRequestHandler):
     def log_message(self, format, *args): pass
@@ -25,8 +23,7 @@ class CloudHUDHandler(BaseHTTPRequestHandler):
             st["wa_status"] = {"connected": False, "mode": "CLOUD 3D HUD (MOBILE)"}
             st["wa_logs"] = ["[CLOUD] 24/7 Mobile HUD Active"]
             return self._send_json(st)
-                if self.path == "/api/study":
-            from vortex_app import study_tracker
+        if self.path == "/api/study":
             return self._send_json(study_tracker.get_analytics())
         if self.path == "/api/memory":
             return self._send_json({"memories": ai_brain._load_memories()})
@@ -49,6 +46,12 @@ class CloudHUDHandler(BaseHTTPRequestHandler):
         if self.path == "/api/chat":
             reply = ai_brain.process_user_message(body.get("text", "").strip())
             return self._send_json({"reply": reply})
+        if self.path == "/api/study/add":
+            study_tracker.log_session(int(body.get("minutes", 0)), subject=body.get("subject", "General Study"), note=body.get("note", ""))
+            return self._send_json(study_tracker.get_analytics())
+        if self.path == "/api/study/delete":
+            study_tracker.delete_session(str(body.get("id", "")))
+            return self._send_json(study_tracker.get_analytics())
         if self.path in ("/api/add", "/api/quest/add", "/api/add_quest"):
             quests.add_quest(body.get("title", "New Quest"), body.get("category", "ROUTINE"), int(body.get("xp", 50)), bool(body.get("recurring", False)))
             return self._send_json({"ok": True})
@@ -61,14 +64,6 @@ class CloudHUDHandler(BaseHTTPRequestHandler):
         if self.path in ("/api/delete", "/api/quest/delete", "/api/delete_quest"):
             quests.delete_quest(str(body.get("id", "")))
             return self._send_json({"ok": True})
-                if self.path == "/api/study/add":
-            from vortex_app import study_tracker
-            study_tracker.log_session(int(body.get("minutes", 0)), subject=body.get("subject", "General Study"), note=body.get("note", ""))
-            return self._send_json(study_tracker.get_analytics())
-        if self.path == "/api/study/delete":
-            from vortex_app import study_tracker
-            study_tracker.delete_session(str(body.get("id", "")))
-            return self._send_json(study_tracker.get_analytics())
         if self.path == "/api/memory/add":
             entry = ai_brain.save_memory(body.get("note", ""), body.get("category", "GENERAL"))
             return self._send_json({"ok": True, "entry": entry, "memories": ai_brain._load_memories()})
