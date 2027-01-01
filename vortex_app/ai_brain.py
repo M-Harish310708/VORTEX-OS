@@ -141,8 +141,11 @@ def get_guest_alias(contact_key):
 def set_guest_alias(contact_key, preferred_name):
     if not contact_key or not preferred_name:
         return
-    clean_name = preferred_name.strip()
-    if not clean_name or len(clean_name) > 30:
+    clean_name = re.sub(r'[^A-Za-z0-9 _-]', '', preferred_name).strip()
+    blocked = ("j", "hi", "hello", "hey", "ok", "okay", "bro", "yo", "sup", "yes", "no", "guest", "unknown", "user", "vortex")
+    if len(clean_name) < 2 or len(clean_name) > 25 or clean_name.lower() in blocked:
+        return
+    if contact_key.strip().lower().endswith("::guest") or contact_key.strip().lower().endswith("::unknown"):
         return
     profiles = _load_json(GUEST_PROFILES_FILE, {})
     profiles[contact_key.strip().lower()] = clean_name
@@ -458,6 +461,10 @@ def _try_local_zero_api_shortcut(user_text):
         if url:
             return f"[VORTEX 🤖] 📱 MOBILE 3D HUD & VIT WAYFINDER LIVE:\n{url}\n(Open in Chrome on your OnePlus Nord CE6!) — 0 API tokens!"
         return "[VORTEX 🤖] ⏳ Starting secure mobile tunnel... Send '!hud' again in 5 seconds! — 0 API tokens!"
+
+    if low_cmp in ("!clearnames", "clear names", "reset nicknames", "!resetnames"):
+        _save_json(GUEST_PROFILES_FILE, {})
+        return "[VORTEX 🤖] 🧹 Cleared all saved guest nicknames! — 0 API tokens!"
 
     if low_cmp in ("ping", "test", "awake", "online", "hi", "hello", "yo"):
         return "[VORTEX 🤖] Online and locked in, Harish! ⚡ (Zero-token instant ping)"
