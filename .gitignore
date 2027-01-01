@@ -1,0 +1,27 @@
+# Secrets & API Keys
+.env
+*.key
+*.pem
+vitmail_config.json
+
+# Live WhatsApp Web Session & Personal Data
+wa_session/
+vortex_app/wa_session/
+memory.json
+vortex_app/memory.json
+quests.json
+vortex_app/quests.json
+expenses.json
+vortex_app/expenses.json
+checkins.json
+vortex_app/checkins.json
+guest_quota.json
+vortex_app/guest_quota.json
+guest_aliases.json
+vortex_app/guest_aliases.json
+
+# Binaries & Python Cache
+__pycache__/
+*.pyc
+*.exe
+*.zip
