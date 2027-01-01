@@ -1,0 +1,72 @@
+{
+  "xp": 25,
+  "streak": 1,
+  "last_active_date": "2026-12-31",
+  "last_daily_reset": "2027-01-01",
+  "penalty_time": "23:59",
+  "penalty_xp": 40,
+  "penalty_str": 1,
+  "penalty_reset_streak": true,
+  "mood": "RECOVER",
+  "stats": {
+    "STR": 10,
+    "INT": 10,
+    "DIS": 14
+  },
+  "quests": [
+    {
+      "id": "15606860",
+      "title": "C learning",
+      "category": "STUDY",
+      "xp": 40,
+      "recurring": false,
+      "status": "ACTIVE",
+      "created_at": "21:45"
+    },
+    {
+      "id": "2349360a",
+      "title": "Finish current c problems",
+      "category": "STUDY",
+      "xp": 25,
+      "recurring": false,
+      "status": "ACTIVE",
+      "created_at": "21:45"
+    },
+    {
+      "id": "5e39654c",
+      "title": "Computation notebook study finish",
+      "category": "STUDY",
+      "xp": 20,
+      "recurring": false,
+      "status": "ACTIVE",
+      "created_at": "21:47"
+    },
+    {
+      "id": "5b2665b3",
+      "title": "Probability study revise lock-in",
+      "category": "STUDY",
+      "xp": 30,
+      "recurring": false,
+      "status": "ACTIVE",
+      "created_at": "21:49"
+    },
+    {
+      "id": "ab96264b",
+      "title": "deepstash",
+      "category": "ROUTINE",
+      "xp": 10,
+      "recurring": true,
+      "status": "ACTIVE",
+      "created_at": "21:51"
+    },
+    {
+      "id": "571d1481",
+      "title": "duolingo",
+      "category": "ROUTINE",
+      "xp": 15,
+      "recurring": true,
+      "status": "ACTIVE",
+      "created_at": "21:51"
+    }
+  ]
+}
